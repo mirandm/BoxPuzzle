@@ -60,7 +60,7 @@ function route(L, bs, b, tx, ty) {
     const t0 = Date.now();
     await page.waitForFunction(() => typeof L !== 'undefined' && L && !yard.hidden, null, { timeout: 180000 });
     const wait = Date.now() - t0;
-    await page.waitForTimeout(150);
+    await page.waitForTimeout(800); // crates pop in first
     const L = await page.evaluate(() => L);
     const label = await page.evaluate(() => document.querySelector('#lvname').firstChild.textContent);
     const sol = beamSolve(L, { width: 2000, maxDepth: 16 });

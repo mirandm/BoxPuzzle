@@ -1,142 +1,176 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>BoxPuzzle</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BoxPuzzle</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BoxPuzzle">
-<meta name="theme-color" content="#20262b">
+<meta name="theme-color" content="#0b5f86">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Barlow:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap">
 <style>
-/* Layout: one-screen yard. Stencil title over a fenced lot; crates are the only saturated thing on screen. */
+/* A harbour scene whose sky changes with every level; on it a chunky white toy tray with the crates.
+   Scene and tray stay plain so the six crate colors carry the picture. Scene colors come from THEMES. */
 :root{
-  --ground:#d9dde0; --ground-2:#cdd2d6; --ink:#20262b; --muted:#5d6870;
-  --steel:#8f9aa3; --steel-2:#6f7a83; --panel:#eef0f2; --line:#bcc3c9;
-  --hazard:#f2b632; --hazard-ink:#20262b;
+  color-scheme:light;
+  --sky1:#0b5f86; --sky2:#37b6c6; --sun:#fff0b8; --far:#2a9db3; --mid:#137791; --near:#0a4c67;
+  --ink:#1d2733; --muted:#566270; --floor:#d3dae0; --frame:#fbfcfd; --edge:#b4bfc9; --stone:#74808c; --gold:#ffc91f;
   --c-r:#e85d1c; --c-b:#3a8fe8; --c-y:#f4d000; --c-g:#1f8a4c; --c-p:#4b3bc4; --c-t:#ec5ca8;
-  --display:"Saira Stencil One", "Impact", "Arial Narrow", sans-serif;
-  --body:"Barlow", "Segoe UI", system-ui, sans-serif;
+  --display:"Lilita One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --ground:#1c2126; --ground-2:#232a30; --ink:#e7ebee; --muted:#93a0aa;
-  --steel:#5d6973; --steel-2:#47515a; --panel:#262d34; --line:#36404a;
-  --hazard:#e9ab24; --hazard-ink:#14181c; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --ground:#1c2126; --ground-2:#232a30; --ink:#e7ebee; --muted:#93a0aa;
-  --steel:#5d6973; --steel-2:#47515a; --panel:#262d34; --line:#36404a;
-  --hazard:#e9ab24; --hazard-ink:#14181c; color-scheme:dark}
-html,body{height:100%}
-body{background:var(--ground);color:var(--ink);font-family:var(--body);font-size:15px;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-  overflow-x:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-.app{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-block:18px 24px;min-height:100%;box-sizing:border-box}
-header{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1{font-family:var(--display);font-weight:400;font-size:clamp(30px,8vw,44px);line-height:.9;margin:0;letter-spacing:.01em;text-wrap:balance}
-h1 span{color:var(--hazard)}
-.meta{display:flex;gap:16px;font-variant-numeric:tabular-nums}
-.stat{display:flex;flex-direction:column;align-items:flex-end}
-.stat b{font-size:22px;font-weight:700;line-height:1}
-.stat small{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:600}
-.levelbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.lvname{font-weight:700;font-size:17px}
-.lvname small{display:block;font-weight:500;font-size:13px;color:var(--muted)}
-.btns{display:flex;gap:8px}
-button{font:600 14px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);
-  border-radius:8px;padding:9px 12px;min-width:42px;cursor:pointer;touch-action:manipulation}
-button:hover:not(:disabled){border-color:var(--steel)}
-button:focus-visible{outline:3px solid var(--hazard);outline-offset:2px}
-button:disabled{opacity:.4;cursor:default}
-button.primary{background:var(--hazard);color:var(--hazard-ink);border-color:transparent}
-.stage{display:flex;justify-content:center}
-.yard{position:relative;border-radius:12px;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--steel-2) 82%,#fff),var(--steel-2) 40%,color-mix(in srgb,var(--steel-2) 85%,#000));
-  box-shadow:0 6px 14px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.25),inset 0 -2px 0 rgba(0,0,0,.2)}
-.board{position:absolute;background:var(--ground-2);touch-action:none;overflow:visible;border-radius:4px;
-  box-shadow:inset 0 4px 8px rgba(0,0,0,.22),inset 0 0 0 1px rgba(0,0,0,.12)}
-.post{display:none}
-.gate{position:absolute;display:flex;align-items:center;justify-content:center;background:var(--gc);
-  box-shadow:inset 0 3px 4px rgba(0,0,0,.3)}
-.gate svg{position:relative;width:calc(var(--f) * .6);height:calc(var(--f) * .6);fill:#fff}
-.wall{position:absolute;box-sizing:border-box;border:3px solid transparent;border-radius:9px;background-clip:padding-box;
-  background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 50%) padding-box,var(--steel-2) padding-box;
-  box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.2)}
-.crate{position:absolute;left:0;top:0;box-sizing:border-box;border-radius:8px;cursor:grab;touch-action:none;
-  /* light 3D: top highlight, darker bottom edge (the block's side), soft cast shadow */
-  background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.06) 40%,rgba(0,0,0,.06)),var(--cc);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -5px 0 rgba(0,0,0,.2),0 3px 5px rgba(0,0,0,.28);
+[hidden]{display:none!important}
+html{height:100%;background:var(--sky1)}
+body{margin:0;min-height:100%;color:#fff;font:700 15px/1.4 var(--body);overflow-x:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(var(--sky1) 10%,var(--sky2) 78%)}
+.sky svg{position:absolute;left:0;bottom:0;width:100%;height:46%;display:block}
+.app{max-width:560px;margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 18px) max(16px,env(safe-area-inset-left,0px))}
+header,.status{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font:400 clamp(28px,8vw,36px)/1 var(--display);margin:0;text-shadow:0 3px 0 rgba(0,0,0,.22)}
+.tools{display:flex;align-items:center;gap:8px}
+.stars{display:flex;align-items:center;gap:5px;height:44px;padding:0 14px 0 10px;border-radius:22px;background:rgba(0,0,0,.25);font:400 19px/1 var(--display)}
+.stars svg{width:22px;height:22px;fill:var(--gold)}
+button{font:400 17px/1 var(--display);color:var(--ink);background:var(--frame);border:0;border-radius:14px;min-height:48px;padding:0 16px 4px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;touch-action:manipulation;
+  box-shadow:inset 0 -4px 0 var(--edge),0 3px 0 rgba(0,0,0,.18);transition:translate 80ms}
+button:active:not(:disabled){translate:0 2px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button.primary{background:var(--gold);box-shadow:inset 0 -4px 0 #d99a00,0 3px 0 rgba(0,0,0,.18)}
+button.round{width:44px;min-height:44px;padding:0;border-radius:22px;background:rgba(0,0,0,.25);color:#fff;box-shadow:none}
+.lvname{font:400 27px/1 var(--display);text-shadow:0 2px 0 rgba(0,0,0,.22)}
+.pips{display:flex;gap:5px;margin-top:9px}
+.pips i{width:24px;height:8px;border-radius:4px;background:rgba(0,0,0,.28)}
+.pips i.on{background:var(--gold)}.pips i.now{background:#fff}
+.score{text-align:right;font-variant-numeric:tabular-nums}
+.score b{display:block;font:400 34px/1 var(--display);text-shadow:0 2px 0 rgba(0,0,0,.22)}
+.score small{font-size:14px;font-weight:800}
+.stage{display:flex;justify-content:center;align-items:center}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hint{margin:0 auto;padding:9px 16px;border-radius:18px;background:rgba(0,0,0,.34);font-size:14px;text-align:center;text-wrap:balance}
+
+/* tray */
+.yard{position:relative;border-radius:calc(var(--f)*.75);background:var(--frame);
+  box-shadow:inset 0 -5px 0 var(--edge),0 7px 0 rgba(0,0,0,.2),0 18px 30px rgba(0,0,0,.25)}
+.board{position:absolute;background:var(--floor);touch-action:none;border-radius:6px;box-shadow:inset 0 5px 0 rgba(29,39,51,.13)}
+.gate{position:absolute;display:flex;align-items:center;justify-content:center;background:var(--gc);transition:background-color 300ms,scale 160ms}
+.gate svg{width:62%;height:62%;max-width:calc(var(--f)*.62);max-height:calc(var(--f)*.62);fill:#fff}
+.gate.top{border-radius:9px 9px 0 0}.gate.bottom{border-radius:0 0 9px 9px}.gate.left{border-radius:9px 0 0 9px}.gate.right{border-radius:0 9px 9px 0}
+/* the held crate's own gate swells towards the player */
+.gate.hot{z-index:2;box-shadow:0 0 0 4px #fff,0 0 0 7px var(--gc)}
+.gate.top.hot,.gate.bottom.hot{scale:1 1.18}.gate.left.hot,.gate.right.hot{scale:1.18 1}
+/* every crate of that color is out: the gate is shut */
+.gate.shut{background:var(--edge)}.gate.shut svg{opacity:.75}
+.wall{position:absolute;box-sizing:border-box;border:3px solid transparent;border-radius:12px;
+  background:var(--stone) padding-box;box-shadow:inset 0 -6px 0 rgba(0,0,0,.24),inset 0 2px 0 rgba(255,255,255,.28)}
+
+/* crates */
+.crate{position:absolute;left:0;top:0;box-sizing:border-box;border-radius:calc(var(--cell)*.2);cursor:grab;touch-action:none;
+  background:var(--cc);
+  box-shadow:inset 0 calc(var(--cell)*-.12) 0 rgba(0,0,0,.24),inset 0 2px 0 rgba(255,255,255,.5),0 3px 0 rgba(29,39,51,.2);
   display:flex;align-items:center;justify-content:center;
-  transition:transform 90ms ease-out,opacity 260ms ease-in}
-.crate svg{width:min(34%,calc(var(--cell) * .38));height:auto;fill:rgba(255,255,255,.92);filter:drop-shadow(0 1px 0 rgba(0,0,0,.3));pointer-events:none}
-.crate.held{cursor:grabbing;z-index:5;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -5px 0 rgba(0,0,0,.2),0 10px 16px rgba(0,0,0,.32)}
-.crate.bump{animation:bump 160ms}
-@keyframes bump{50%{filter:brightness(1.25)}}
-.crate.leaving{transition:transform 280ms ease-in,opacity 280ms ease-in;opacity:0}
-.win{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
-  background:color-mix(in srgb,var(--ground-2) 88%,transparent);border-radius:4px;text-align:center;padding:16px}
-.win h2{font-family:var(--display);font-weight:400;font-size:clamp(26px,7vw,36px);margin:0}
-.win p{margin:0;color:var(--muted);font-variant-numeric:tabular-nums}
-.hint{color:var(--muted);font-size:13px;line-height:1.45;max-width:60ch;margin:0}
-@media (prefers-reduced-motion: reduce){.crate,.crate.leaving{transition:none}.crate.bump{animation:none}}
-
+  transition:transform 100ms ease-out,scale 140ms ease-out}
+/* one soft gleam in the corner */
+.crate::before{content:"";position:absolute;left:calc(var(--cell)*.13);top:calc(var(--cell)*.12);width:calc(var(--cell)*.24);height:calc(var(--cell)*.09);
+  border-radius:9px;background:rgba(255,255,255,.6);pointer-events:none}
+.crate>svg:first-child{width:calc(var(--cell)*.42);height:calc(var(--cell)*.42);margin-bottom:calc(var(--cell)*.09);fill:#fff;pointer-events:none}
+.crate.held{cursor:grabbing;z-index:5;scale:1.05;
+  box-shadow:inset 0 calc(var(--cell)*-.12) 0 rgba(0,0,0,.24),inset 0 2px 0 rgba(255,255,255,.5),0 10px 0 rgba(29,39,51,.16)}
+.crate.leaving{z-index:4;transition:transform 300ms cubic-bezier(.5,-.25,.8,.6),opacity 120ms ease-in 180ms;opacity:0}
+.crate .ar{position:absolute;width:calc(var(--cell)*.2);height:calc(var(--cell)*.2);fill:rgba(255,255,255,.9);pointer-events:none}
+.crate.lock-h .ar{top:45%;margin-top:calc(var(--cell)*-.1)}.crate.lock-h .a1{left:6%}.crate.lock-h .a2{right:6%}
+.crate.lock-v .ar{left:50%;margin-left:calc(var(--cell)*-.1)}.crate.lock-v .a1{top:7%}.crate.lock-v .a2{bottom:calc(var(--cell)*.17)}
+/* rail arrows take the gleam's corner on small crates */
+.crate.lock-h::before,.crate.lock-v::before{display:none}
+/* one-cell rail crates: smaller symbol so the arrows fit */
+.crate.tight>svg:first-child{width:calc(var(--cell)*.3);height:calc(var(--cell)*.3)}
 /* Yellow is light: its symbols are drawn dark for contrast */
-.k-y>svg,.gate.k-y svg{fill:rgba(32,38,43,.78)}
-.crate.k-y .ar{fill:rgba(32,38,43,.55)}
-.crate .pad .kg.dark{fill:#20262b}
-.crate .ar{position:absolute;width:calc(var(--cell)*.2);height:calc(var(--cell)*.2);fill:rgba(255,255,255,.8);pointer-events:none}
-.crate.lock-h .ar{top:50%;margin-top:calc(var(--cell)*-.1)}.crate.lock-h .a1{left:7%}.crate.lock-h .a2{right:7%}
-.crate.lock-v .ar{left:50%;margin-left:calc(var(--cell)*-.1)}.crate.lock-v .a1{top:7%}.crate.lock-v .a2{bottom:7%}
-.stat b.star{color:var(--hazard)}
-.win .btns{display:flex;gap:8px}
-/* Padlocks: hatched crate + a padlock badge in the key color; it opens once that color has left the yard */
+.crate.k-y>svg:first-child,.gate.k-y svg{fill:#4a3d00}.crate.k-y .ar{fill:rgba(74,61,0,.75)}.gate.k-y.shut svg{fill:#fff}
+/* Padlocked crates keep their exact color; a white ring + badge in the key color mark the lock */
 .crate.locked{cursor:not-allowed}
-/* padlocked crates keep their exact color (so colors never get confused); a light inner ring + the badge mark the lock */
-.crate.locked::after{content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;
-  box-shadow:inset 0 0 0 4px rgba(255,255,255,.6)}
-.crate .pad{position:absolute;top:calc(var(--cell)*-.12);right:calc(var(--cell)*-.1);z-index:1;
-  width:calc(var(--cell)*.46);height:calc(var(--cell)*.5);pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4));
-  transition:transform 220ms ease-in,opacity 220ms ease-in}
-.crate .pad svg{width:100%;height:100%;filter:none}
-.crate .pad .kg{fill:#fff}
-.crate:not(.locked) .pad{transform:translateY(-40%) scale(.4);opacity:0}
-.crate.shake{animation:shake 220ms}
-@keyframes shake{25%{translate:-3px 0}75%{translate:3px 0}}
-@media (prefers-reduced-motion: reduce){.crate .pad{transition:none}.crate.shake{animation:none}}
-/* Yard builder: shown only when the player has to wait for the next yard */
-.stage{position:relative}
-.gen{width:min(100%,420px);box-sizing:border-box;margin:24px auto;padding:20px;border-radius:10px;background:var(--panel);
-  border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
-.gen h2{font-family:var(--display);font-weight:400;font-size:26px;margin:0}
-.gen p{margin:0;color:var(--muted);font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
-.bar{height:12px;border-radius:6px;background:var(--ground);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
-.bar i{display:block;height:100%;width:0;border-radius:6px;transition:width 200ms linear;
-  background:var(--hazard)}
-.win .lvup{color:var(--ink);font-weight:700}
-</style>
+.crate.locked::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 4px rgba(255,255,255,.75)}
+.crate .pad{position:absolute;top:calc(var(--cell)*-.12);right:calc(var(--cell)*-.1);z-index:1;width:calc(var(--cell)*.46);height:calc(var(--cell)*.5);
+  pointer-events:none;transition:transform 320ms ease-in,opacity 200ms ease-in 120ms}
+.crate .pad svg{width:100%;height:100%;display:block}
+.crate .pad .kg{fill:#fff}.crate .pad .kg.dark{fill:#4a3d00}
+.crate:not(.locked) .pad{transform:translateY(-70%) rotate(35deg) scale(1.3);opacity:0}
+.crate.shake{animation:shake 260ms}
+@keyframes shake{20%,60%{translate:-4px 0}40%,80%{translate:4px 0}}
 
+/* bursts and confetti */
+.fx{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+.fx i{position:absolute;left:0;top:0;border-radius:3px}
+
+/* cleared */
+.win{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  background:var(--floor);border-radius:6px;color:var(--ink);text-align:center;padding:12px;box-sizing:border-box}
+.win h2,.gen h2,dialog h2{font:400 clamp(30px,9vw,42px)/1 var(--display);margin:0}
+.win p{margin:0;font-size:16px;text-wrap:balance}
+.win .row{display:flex;align-items:flex-end;gap:4px}
+.win .row svg{width:62px;height:62px;fill:#b7c1ca}.win .row svg:nth-child(2){width:82px;height:82px}
+.win .row svg.on{fill:var(--gold);stroke:#d99a00;stroke-width:.8;stroke-linejoin:round}
+.btns{display:flex;gap:10px;margin-top:4px}
+
+/* Yard builder: shown only when the player has to wait for the next yard */
+.gen{width:100%;max-width:420px;box-sizing:border-box;margin:24px 0;padding:22px;border-radius:22px;background:var(--frame);color:var(--ink);
+  box-shadow:inset 0 -5px 0 var(--edge),0 7px 0 rgba(0,0,0,.2);display:flex;flex-direction:column;gap:12px}
+.gen h2{font-size:26px}.gen p{margin:0;color:var(--muted)}
+.bar{height:16px;border-radius:8px;background:var(--floor);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:8px;transition:width 200ms linear;background:var(--gold)}
+
+dialog{border:0;border-radius:24px;padding:24px;box-sizing:border-box;width:min(92vw,420px);background:var(--frame);color:var(--ink);box-shadow:inset 0 -5px 0 var(--edge)}
+dialog::backdrop{background:rgba(10,20,30,.6)}
+dialog h2{font-size:30px}dialog ul{list-style:none;margin:18px 0;padding:0;display:grid;gap:14px}
+dialog li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center}
+dialog .crate{position:relative;width:44px;height:44px;--cell:44px;cursor:default}
+dialog button{width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
 </head><body>
+<div class="sky" aria-hidden="true"><svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice">
+  <circle cx="560" cy="150" r="62" fill="var(--sun)"/>
+  <path fill="var(--far)" d="M0 250C90 190 170 200 250 236S420 170 520 214 690 190 800 236V400H0z"/>
+  <g fill="var(--mid)">
+    <path d="M0 300h800v100H0z"/>
+    <path d="M286 300V130h-96v-13h96V84l14-10 14 10v33h128v13H314v170h-10V212h-8v88zM300 88l128 32-2 6-126-30-104 26-2-6z"/>
+    <path d="M205 130h5v52h-5zM195 182h26v24h-26z"/>
+    <path d="M566 300V176h-60v-11h60v-26l11-8 11 8v26h100v11H588v124h-8v-66h-6v66zM577 142l100 24-2 6-98-23-66 18-2-6z"/>
+    <path d="M664 176h4v36h-4zM655 212h22v20h-22z"/>
+    <path d="M30 262h66v38H30zM98 262h66v38H98zM62 222h66v38H62zM704 262h66v38h-66zM720 222h66v38h-66z"/>
+  </g>
+  <path fill="var(--near)" d="M0 334c60-12 120-12 200 0s140 12 210 0 130-12 200 0 130 12 190 0v66H0z"/>
+</svg></div>
 <div class="app">
   <header>
-    <h1>Box<br><span>Puzzle</span></h1>
-    <div class="meta">
-      <div class="stat"><b id="moves">0</b><small>Moves</small></div>
-      <div class="stat"><b id="par">–</b><small>Par</small></div>
-      <div class="stat"><b id="cleared">0</b><small>Cleared</small></div>
+    <h1>BoxPuzzle</h1>
+    <div class="tools">
+      <div class="stars" id="starBox" aria-label="Stars earned"><svg viewBox="0 0 20 20"><path d="M10 1l2.6 5.9 6.4.6-4.8 4.3 1.4 6.3L10 14.8 4.4 18.1l1.4-6.3L1 7.5l6.4-.6z"/></svg><span id="stars">0</span></div>
+      <button class="round" id="sound" aria-label="Sound"></button>
+      <button class="round" id="help" aria-label="How to play"><svg viewBox="0 0 24 24"><path d="M8 9a4 4 0 1 1 5.6 3.7c-1.1.5-1.6 1.2-1.6 2.3M12 19v.1"/></svg></button>
     </div>
   </header>
-  <div class="levelbar">
-    <div class="lvname" id="lvname">Endless yard<small>&nbsp;</small></div>
-    <div class="btns">
-      <button id="skip" title="Skip to a fresh yard of the same level">New</button>
-      <button id="undo">Undo</button>
-      <button id="reset">Restart</button>
-    </div>
+  <div class="status">
+    <div><div class="lvname" id="lvname">Level 1</div><div class="pips" id="pips"></div></div>
+    <div class="score"><b id="moves">0</b><small id="par">&nbsp;</small></div>
   </div>
   <div class="stage" id="stage"><div class="yard" id="yard"><div class="board" id="board"></div></div>
     <div class="gen" id="gen" hidden><h2 id="genTitle">Building yard</h2><div class="bar"><i id="genBar"></i></div><p id="genText">Laying out the lot…</p></div></div>
-  <p class="hint">Drag a crate to slide it. Crates with arrows run on rails and only move along that line. Crates with a white ring and a padlock are locked: they stay put until every crate of the padlock's color has left the yard. When a crate sits fully inside the opening of its own color's gate, it is pulled out. Every yard is freshly generated and checked solvable; par is the fewest moves the solver found (one move is one drag). Every 5 cleared yards the next level gets bigger and trickier.</p>
+  <div class="acts">
+    <button id="undo"><svg viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-3"/></svg>Undo</button>
+    <button id="reset"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg>Restart</button>
+    <button id="skip" title="Swap for a fresh yard of the same level"><svg viewBox="0 0 24 24"><path d="M5 5l8 7-8 7zM18 5v14"/></svg>Skip</button>
+  </div>
+  <p class="hint" id="hint"></p>
 </div>
+<div class="fx" id="fx" aria-hidden="true"></div>
+<dialog id="how"><h2>How to play</h2><ul id="howList"></ul><button class="primary" id="howOk">Got it</button></dialog>
 
 <script src="engine.js"></script>
 <script>
@@ -173,47 +207,84 @@ const yard=$('yard'),board=$('board');
 let L,blocks,els,moves,history,cell,F,drag=null,won=false;
 // Endless: yards are generated on the device. Level = 1 + cleared/5; each level is a tier in engine.js.
 let cleared=store.get('cleared',0),yardData=null;
+// the last yard that was won: replaying it can earn more stars but never counts as another clear
+let lastWin=store.get('lastWin',null),stars=store.get('stars',0);
+const isReplay=()=>!!(yardData&&lastWin&&lastWin.uid===yardData.uid);
+const shownYard=()=>won||isReplay()?cleared-1:cleared;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// one sky per level: [sky top, horizon, sun, far hills, cranes, quay]
+const THEMES=[
+ ['#0b5f86','#37b6c6','#fff0b8','#2a9db3','#137791','#0a4c67'], // morning
+ ['#a32a4a','#ff9a62','#ffe9a8','#e8705a','#b8404f','#7a2140'], // sunset
+ ['#0c5c50','#4cc49a','#f4ffc9','#33a583','#187a66','#0a4a42'], // lagoon
+ ['#163a9c','#5aa2f7','#ffffff','#3f80df','#2558bd','#122f7c'], // clear noon
+ ['#7c1750','#f0789f','#ffe0d2','#cf5585','#9a2c66','#5c103d'], // berry evening
+ ['#8a2f10','#ffb03f','#fff3c0','#e5862c','#b3521b','#6b2510'], // amber dusk
+ ['#0d1a3a','#3a5c96','#f5f1dc','#2b477c','#1b3060','#0a142d']];// night
+function applyTheme(t){const T=THEMES[t%THEMES.length];['sky1','sky2','sun','far','mid','near'].forEach((k,i)=>document.documentElement.style.setProperty('--'+k,T[i]));
+ document.querySelector('meta[name=theme-color]').content=T[0];}
+
+let ac=null,soundOn=store.get('sound',true);
+function tone(f,at=0,len=.12,type='triangle',vol=.12){if(!soundOn)return;
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+  const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len);}catch(e){}}
+const SCALE=[262,294,330,392,440,523,587,659,784,880,1047];
+const buzz=ms=>{if(soundOn&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
+
+// colored chips flying from a point (page coordinates)
+function burst(x,y,colors,n,power,fall){if(calm)return;const cs=getComputedStyle(document.documentElement);
+ for(let i=0;i<n;i++){const d=document.createElement('i'),a=Math.random()*Math.PI*2,r=power*(.35+Math.random()*.65),z=6+Math.random()*8;
+  d.style.cssText=`width:${z}px;height:${z*(.6+Math.random()*.4)}px;background:${cs.getPropertyValue('--c-'+colors[i%colors.length])}`;$('fx').appendChild(d);
+  const dx=Math.cos(a)*r,dy=Math.sin(a)*r;
+  d.animate([{transform:`translate(${x}px,${y}px) rotate(0)`,opacity:1},
+   {transform:`translate(${x+dx}px,${y+dy-fall*.15}px) rotate(${200*Math.random()}deg)`,opacity:1,offset:.45,easing:'ease-in'},
+   {transform:`translate(${x+dx*1.25}px,${y+dy+fall}px) rotate(${500*Math.random()}deg)`,opacity:0}],
+   {duration:600+fall*2+Math.random()*300,easing:'cubic-bezier(.15,.8,.4,1)'}).onfinish=()=>d.remove();}}
 const tierFor=c=>Math.floor(c/5);
 
-function loadYard(Y){yardData=Y;store.set('yard',Y);
+function loadYard(Y){yardData=Y;store.set('yard',isReplay()?null:Y);
  const nx=store.get('next',null);if(nx&&nx.yard.uid===Y.uid)store.set('next',null);
  L=JSON.parse(JSON.stringify(Y));
  blocks=L.blocks.map((b,i)=>({...b,id:i,gone:false}));moves=0;history=[];won=false;
- $('gen').hidden=true;yard.hidden=false;layout();updateHud();
- pregenerate(tierFor(cleared+1));}
+ $('gen').hidden=true;yard.hidden=false;applyTheme(tierFor(shownYard()));layout();updateHud();
+ if(!calm)els.forEach((d,i)=>d.animate([{scale:.2,opacity:0},{scale:1.08,opacity:1,offset:.7},{scale:1,opacity:1}],{duration:300,delay:i*16,fill:'backwards',easing:'ease-out'}));
+ pregenerate(tierFor(isReplay()?cleared:cleared+1));}
 
 function layout(){
  const availW=Math.min($('stage').clientWidth,520);
- const availH=Math.max(260,window.innerHeight-250);
- cell=Math.floor(Math.min(availW/(L.w+0.7),availH/(L.h+0.7),84));F=Math.round(cell*0.35);
+ const availH=Math.max(260,window.innerHeight-310);
+ cell=Math.floor(Math.min(availW/(L.w+0.84),availH/(L.h+0.84),84));F=Math.round(cell*0.42);
  yard.style.cssText=`width:${L.w*cell+2*F}px;height:${L.h*cell+2*F}px;--cell:${cell}px;--f:${F}px`;
  board.style.cssText=`left:${F}px;top:${F}px;width:${L.w*cell}px;height:${L.h*cell}px`;
- yard.querySelectorAll('.gate,.post').forEach(e=>e.remove());board.innerHTML='';
- [[0,0],[1,0],[0,1],[1,1]].forEach(([a,b])=>{const p=document.createElement('div');p.className='post';
-  p.style.left=(a?L.w*cell+F:0)+F*.05+'px';p.style.top=(b?L.h*cell+F:0)+F*.05+'px';yard.appendChild(p);});
- for(const e of L.exits){const g=document.createElement('div');g.className='gate';g.style.setProperty('--gc',`var(--c-${e.color})`);
-  const horiz=e.side==='top'||e.side==='bottom';g.style.setProperty('--chev',horiz?'90deg':'0deg');
+ yard.querySelectorAll('.gate').forEach(e=>e.remove());board.innerHTML='';
+ for(const e of L.exits){const g=document.createElement('div');g.className='gate '+e.side;g.dataset.c=e.color;g.style.setProperty('--gc',`var(--c-${e.color})`);
+  const horiz=e.side==='top'||e.side==='bottom';
   if(horiz){g.style.left=F+e.s*cell+'px';g.style.width=e.len*cell+'px';g.style.height=F+'px';g.style.top=e.side==='top'?'0':(L.h*cell+F)+'px';}
   else{g.style.top=F+e.s*cell+'px';g.style.height=e.len*cell+'px';g.style.width=F+'px';g.style.left=e.side==='left'?'0':(L.w*cell+F)+'px';}
   g.classList.add('k-'+e.color);g.innerHTML=GLYPH[e.color];yard.appendChild(g);}
  for(const [x,y] of L.walls||[]){const w=document.createElement('div');w.className='wall';
   w.style.cssText=`left:${x*cell}px;top:${y*cell}px;width:${cell}px;height:${cell}px`;board.appendChild(w);}
- els=blocks.map(b=>{const d=document.createElement('div');d.className='crate k-'+b.c+(b.lock?' lock-'+b.lock:'');d.style.setProperty('--cc',`var(--c-${b.c})`);
+ els=blocks.map(b=>{const d=document.createElement('div');d.className='crate k-'+b.c+(b.lock?' lock-'+b.lock:'')+(b.lock&&(b.lock==='h'?b.w:b.h)===1?' tight':'');d.style.setProperty('--cc',`var(--c-${b.c})`);
   d.style.width=b.w*cell-4+'px';d.style.height=b.h*cell-4+'px';d.innerHTML=GLYPH[b.c]+(b.lock?RAIL[b.lock]:'')+(b.key?PAD(b.key):'');
   d.addEventListener('pointerdown',ev=>startDrag(ev,b));board.appendChild(d);return d;});
- blocks.forEach(place);
+ blocks.forEach(place);shutGates();
  if(won)showWin();
 }
 function place(b){const d=els[b.id];d.hidden=b.gone;d.classList.toggle('locked',isLocked(b));if(!b.gone)d.style.transform=`translate(${b.x*cell+2}px,${b.y*cell+2}px)`;}
+// a gate closes once its color has left the yard (and reopens on undo)
+function shutGates(){yard.querySelectorAll('.gate').forEach(g=>g.classList.toggle('shut',!blocks.some(b=>!b.gone&&b.c===g.dataset.c)));}
+const heat=c=>yard.querySelectorAll('.gate').forEach(g=>g.classList.toggle('hot',g.dataset.c===c));
 function snapshot(){return blocks.map(b=>[b.x,b.y,b.gone]);}
 
 function startDrag(ev,b){if(won||b.gone)return;ev.preventDefault();
- if(isLocked(b)){const d=els[b.id];d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');return;}els[b.id].setPointerCapture(ev.pointerId);
- drag={b,sx:ev.clientX,sy:ev.clientY,ox:b.x,oy:b.y,snap:snapshot(),moved:false};els[b.id].classList.add('held');}
+ if(isLocked(b)){const d=els[b.id];d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');tone(120,0,.16,'square',.05);buzz(30);return;}els[b.id].setPointerCapture(ev.pointerId);
+ drag={b,sx:ev.clientX,sy:ev.clientY,ox:b.x,oy:b.y,snap:snapshot(),moved:false};els[b.id].classList.add('held');heat(b.c);}
 function tryStep(b,dir){if(!allowed(b).includes(dir))return null;const g=occSet(L,blocks,b);const [dx,dy]=DV[dir];
- if(fits(L,g,b,b.x+dx,b.y+dy)){b.x+=dx;b.y+=dy;place(b);
+ if(fits(L,g,b,b.x+dx,b.y+dy)){b.x+=dx;b.y+=dy;place(b);tone(190,0,.05,'triangle',.07);
   // a crate fully inside its gate's opening and touching that edge is pulled out
-  for(const d of allowed(b))if(exitFits(L,b,b.x,b.y,d)){setTimeout(()=>leave(b,d),90);if(drag)drag.moved=true;endDrag();return 'exit';}
+  for(const d of allowed(b))if(exitFits(L,b,b.x,b.y,d)){const Y=blocks;setTimeout(()=>blocks===Y&&leave(b,d),90);if(drag)drag.moved=true;endDrag();return 'exit';}
   return 'move';}
  if(exitFits(L,b,b.x,b.y,dir)){leave(b,dir);return 'exit';}
  return null;}
@@ -227,7 +298,7 @@ function onMove(ev){if(!drag)return;const b=drag.b;
    did=tryStep(b,dir);if(did)break;}
   if(!did||did==='exit')break;drag.moved=true;}
 }
-function endDrag(){if(!drag)return;const {b,snap,moved}=drag;els[b.id].classList.remove('held');drag=null;
+function endDrag(){if(!drag)return;const {b,snap,moved}=drag;els[b.id].classList.remove('held');heat(null);drag=null;
  if(moved){moves++;history.push(snap);updateHud();}}
 document.addEventListener('pointermove',onMove);
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
@@ -237,31 +308,61 @@ function leave(b,dir){if(b.gone)return;b.gone=true;const d=els[b.id];const [dx,d
  d.classList.remove('held');d.classList.add('leaving');
  d.style.transform=`translate(${(b.x+dx*dist)*cell+2}px,${(b.y+dy*dist)*cell+2}px)`;
  if(drag){drag.moved=true;endDrag();}
- blocks.forEach(o=>o!==b&&!o.gone&&els[o.id].classList.toggle('locked',isLocked(o)));
- setTimeout(()=>{d.classList.remove('leaving');place(b);updateHud();
-  if(blocks.every(x=>x.gone)&&!won){won=true;
-   cleared++;store.set('cleared',cleared);store.set('yard',null);
-   updateHud();showWin();}},290);
+ const out=blocks.filter(o=>o.gone).length,Y=blocks;
+ tone(SCALE[Math.min(out,SCALE.length)-1],0,.22);tone(SCALE[Math.min(out,SCALE.length)-1]*1.5,.05,.2);buzz(12);
+ const r=board.getBoundingClientRect(),cx=r.left+(b.x+b.w/2+dx*b.w/2)*cell,cy=r.top+(b.y+b.h/2+dy*b.h/2)*cell;
+ setTimeout(()=>burst(cx,cy,[b.c],12,cell*1.5,40),130);
+ blocks.forEach(o=>{if(o===b||o.gone)return;const c=els[o.id].classList,was=c.contains('locked'),now=isLocked(o);c.toggle('locked',now);
+  if(was&&!now){tone(660,.16,.1);tone(990,.24,.18);}});
+ shutGates();
+ setTimeout(()=>{if(blocks!==Y)return;d.classList.remove('leaving');place(b);updateHud();
+  if(blocks.every(x=>x.gone)&&!won)win();},310);
 }
-function showWin(){board.querySelector('.win')?.remove();const w=document.createElement('div');w.className='win';const par=L.par;
- const verdict=moves<=par?'On par. Perfect clear.':`Par is ${par}. Try it in fewer moves.`;
- const up=cleared%5===0;
- w.innerHTML=`<h2>${up?'Level up!':'Yard cleared'}</h2><p>${moves} moves · ${verdict}</p>`+
-  (up?`<p class="lvup">Level ${tierFor(cleared)+1}: ${tierBlurb(tierFor(cleared))}</p>`:'')+
-  `<div class="btns"><button id="again">Replay</button><button class="primary" id="go">Next yard ▶</button></div>`;
+function win(){
+ const again=isReplay(),got=moves<=L.par?3:moves<=L.par+3?2:1,had=again?lastWin.stars:0;
+ won=true;if(!again){cleared++;store.set('cleared',cleared);}
+ store.set('yard',null);
+ stars+=Math.max(0,got-had);store.set('stars',stars);lastWin={uid:yardData.uid,stars:Math.max(got,had)};store.set('lastWin',lastWin);
+ updateHud();showWin();
+ for(let i=0;i<got;i++)tone([523,659,784][i],.12+i*.18,.3);
+ const r=board.getBoundingClientRect();
+ burst(r.left+r.width/2,r.top+r.height*.4,['r','y','t','b','g','p'],got===3?60:30,r.width*.6,260);
+ if(!calm)board.querySelectorAll('.row svg.on').forEach((e,i)=>e.animate([{scale:0,rotate:'-60deg'},{scale:1.25,rotate:'8deg',offset:.7},{scale:1,rotate:'0deg'}],{duration:380,delay:120+i*180,fill:'backwards',easing:'ease-out'}));
+}
+function showWin(){board.querySelector('.win')?.remove();const w=document.createElement('div');w.className='win';
+ const got=moves<=L.par?3:moves<=L.par+3?2:1,up=cleared%5===0;
+ const over=moves-L.par,said=over<0?`${moves} moves. You beat par by ${-over}!`:over===0?`${moves} moves, exactly par.`:`${moves} moves. Par is ${L.par}.`;
+ w.innerHTML=`<div class="row" role="img" aria-label="${got} of 3 stars">${[0,1,2].map(i=>GLYPH.p.replace('<svg ',`<svg ${i<got?'class="on" ':''}`)).join('')}</div>`+
+  `<h2>${up?'Level up!':got===3?'Perfect!':got===2?'Well done!':'Yard cleared'}</h2><p>${said}</p>`+
+  (up?`<p>Level ${tierFor(cleared)+1}: ${tierBlurb(tierFor(cleared))}</p>`:'')+
+  `<div class="btns"><button id="again">Replay</button><button class="primary" id="go">Next yard</button></div>`;
  board.appendChild(w);w.querySelector('#again').onclick=()=>loadYard(yardData);w.querySelector('#go').onclick=()=>needYard(tierFor(cleared));}
 function tierBlurb(t){const T=self.BoxEngine&&BoxEngine.TIERS[Math.min(t,BoxEngine.TIERS.length-1)];if(!T)return 'tougher yards ahead.';
- const bits=[`${T.w}×${T.h} lots`];if(T.rails[1])bits.push('crates on rails');if(T.keys[1])bits.push('padlocks');
- return t>=BoxEngine.TIERS.length-1&&t>BoxEngine.TIERS.length-1?'the toughest yards, round after round.':bits.join(', ')+'.';}
+ const bits=[`${T.w}×${T.h} yards`];if(T.rails[1])bits.push('rails');if(T.keys[1])bits.push('padlocks');return bits.join(', ')+'.';}
+function setLevel(n){$('lvname').textContent=`Level ${tierFor(n)+1}`;$('lvname').title=`Yard ${n%5+1} of 5`;
+ const done=n%5+(won||isReplay()?1:0);
+ $('pips').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<done?'on':i===done?'now':''}"></i>`).join('');$('pips').setAttribute('role','img');$('pips').setAttribute('aria-label',`${done} of 5 yards cleared`);}
 function updateHud(){
- $('moves').textContent=moves;$('par').textContent=L?L.par:'–';$('cleared').textContent=cleared;
- if(L){const locks=blocks.filter(b=>b.lock).length,pads=blocks.filter(b=>b.key).length;
-  const n=won?cleared-1:cleared;
-  $('lvname').innerHTML=`Level ${tierFor(n)+1} · yard ${n%5+1} of 5<small>${L.w}×${L.h} lot · ${blocks.length} crates${locks?' · '+locks+' on rails':''}${pads?' · '+pads+' padlocked':''}</small>`;}
- $('undo').disabled=!L||!history.length||won;$('reset').disabled=!L;$('skip').disabled=!L;}
+ $('moves').textContent=moves;$('par').textContent=L?`moves, par ${L.par}`:'';$('stars').textContent=stars;
+ if(L){setLevel(shownYard());
+  // only the rule that matters for this yard; the rest is under "How to play"
+  $('hint').textContent=blocks.some(b=>b.key)?"Padlocked crates open once every crate of the padlock's color is out."
+   :blocks.some(b=>b.lock)?'Crates with arrows only slide along their arrows.':'Drag each crate to the gate of its own color.';}
+ $('undo').disabled=!L||!history.length||won;$('reset').disabled=!L||won;$('skip').disabled=!L||won;}
 $('undo').onclick=()=>{if(!history.length||won)return;const s=history.pop();
- blocks.forEach((b,i)=>{[b.x,b.y,b.gone]=s[i];place(b);});moves=Math.max(0,moves-1);updateHud();};
+ blocks.forEach((b,i)=>{[b.x,b.y,b.gone]=s[i];els[i].classList.remove('leaving');});blocks.forEach(place);shutGates();moves=Math.max(0,moves-1);updateHud();};
 $('reset').onclick=()=>loadYard(yardData);
+const SPK={on:'<path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6"/>',off:'<path d="M4 9v6h4l5 4V5L8 9zM17 9.5l4 5M21 9.5l-4 5"/>'};
+function paintSound(){$('sound').innerHTML=`<svg viewBox="0 0 24 24">${soundOn?SPK.on:SPK.off}</svg>`;$('sound').setAttribute('aria-pressed',soundOn);}
+$('sound').onclick=()=>{soundOn=!soundOn;store.set('sound',soundOn);paintSound();tone(523);};paintSound();
+const demo=(c,extra='',cls='')=>`<div class="crate k-${c} ${cls}" style="--cc:var(--c-${c})">${GLYPH[c]}${extra}</div>`;
+$('howList').innerHTML=[[demo('b'),'Drag a crate to slide it. One drag is one move.'],
+ [demo('g'),'A crate leaves when it fits fully into the gate of its own color.'],
+ [demo('r',RAIL.h,'lock-h tight'),'Arrows mean rails: this crate only slides that way.'],
+ [demo('t',PAD('b'),'locked'),"Padlocked crates stay put until every crate of the padlock's color is out."],
+ [demo('y'),'Match par for 3 stars. Five yards take you to the next level.']].map(([a,b])=>`<li>${a}<span>${b}</span></li>`).join('');
+$('help').onclick=()=>$('how').showModal();$('howOk').onclick=()=>$('how').close();
+$('how').onclick=e=>{if(e.target===$('how'))$('how').close();};
 $('skip').onclick=()=>{if(won)return;needYard(tierFor(cleared));};
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>L&&!yard.hidden&&layout(),120);});
 
@@ -299,11 +400,11 @@ function needYard(t){
  let shown=false,tick;
  const show=j=>{const el=Date.now()-j.t0,tr=Object.values(j.tried).reduce((a,b)=>a+b,0),sv=Object.values(j.solvable).reduce((a,b)=>a+b,0);
   $('genBar').style.width=Math.min(97,8+92*(1-Math.exp(-el/7000))).toFixed(1)+'%';
-  $('genText').textContent=tr?`Stacking crates and checking each layout can be cleared… ${tr} layout${tr>1?'s':''} tried, ${sv} solvable.`:'Laying out the lot…';};
+  $('genText').textContent=tr?`Checking that it can be solved: ${tr} layout${tr>1?'s':''} tried, ${sv} solvable.`:'Laying out the lot…';};
  const timer=setTimeout(()=>{shown=true;
   L=null;moves=0;history=[];board.innerHTML='';yard.hidden=true;$('gen').hidden=false;updateHud();
-  $('lvname').innerHTML=`Level ${t+1} · yard ${cleared%5+1} of 5<small>Building a fresh yard…</small>`;
-  $('genTitle').textContent=`Building level ${t+1} · yard ${cleared%5+1}`;
+  won=false;yardData=null;applyTheme(t);setLevel(cleared);$('hint').textContent='A fresh yard is on its way.';
+  $('genTitle').textContent=`Building yard ${cleared%5+1} of 5`;
   if(job){job.listeners.add(show);show(job);tick=setInterval(()=>job&&show(job),250);}},500);
  p.then(y=>{clearTimeout(timer);clearInterval(tick);pending=false;
   if(shown){$('genBar').style.width='100%';setTimeout(()=>loadYard(y),150);}else loadYard(y);});}

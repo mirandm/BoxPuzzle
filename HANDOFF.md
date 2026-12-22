@@ -23,6 +23,15 @@ dragged cell by cell until blocked.
 - One drag = one move. Undo, restart, move counter, best per yard.
 - Progress in localStorage, prefix "crate2-".
 
+## Look and feel
+- Flat harbour scene (inline SVG) whose sky changes with each level (THEMES in index.html, 7 skies, then repeats).
+  On it a plain white tray; the six crate colors stay the only saturated things on the board. No patterns.
+- Feedback: the held crate's gate swells, crates burst on exit, a color's gate shuts when all its crates are out,
+  padlocks pop open, confetti on a clear. Effects are off under prefers-reduced-motion.
+- Stars per yard: par or better 3, up to 3 over par 2, else 1. Replay can improve a yard's stars but never
+  counts as another clear (bp-lastWin). Sound (synthesized, bp-sound) can be muted.
+- One rule at a time under the board; the full rules are behind the ? button.
+
 ## Endless mode (only mode)
 - No fixed yards. engine.js generates every yard on the device (Web Workers, up to 3 in parallel,
   first solvable yard wins) and solves it before it is shown, so every yard is solvable.
@@ -37,8 +46,8 @@ dragged cell by cell until blocked.
 - Par = best found by beam search, not a proven minimum. Spot check: 0 of 12 yards could be beaten
   by a 4000-wide search; on the old 53 hand-checked yards the beam reproduced every optimum.
 - Generation time on a 4-core server: 5x5-6x6 instant, 7x7 0.1-3 s, 8x8 3-11 s (phones slower).
-- "New" skips to a fresh yard of the same level (no progress). Undo, restart, move counter.
-- Progress in localStorage, prefix "bp-": cleared, yard (current), next (pre-built).
+- "Skip" swaps in a fresh yard of the same level (no progress). Undo, restart, move counter.
+- Progress in localStorage, prefix "bp-": cleared, yard (current), next (pre-built), stars, lastWin, sound.
 
 ## History of fixes
 1. Overlapping gates hid one color (green exited through blue): fixed, gates never overlap.
