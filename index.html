@@ -76,14 +76,14 @@ button.round{width:44px;min-height:44px;padding:0;border-radius:22px;background:
   background:var(--cc);
   box-shadow:inset 0 calc(var(--cell)*-.12) 0 rgba(0,0,0,.24),inset 0 2px 0 rgba(255,255,255,.5),0 3px 0 rgba(29,39,51,.2);
   display:flex;align-items:center;justify-content:center;
-  transition:transform 100ms ease-out,scale 140ms ease-out}
+  transition:transform 120ms ease-out,scale 140ms ease-out}
 /* one soft gleam in the corner */
 .crate::before{content:"";position:absolute;left:calc(var(--cell)*.13);top:calc(var(--cell)*.12);width:calc(var(--cell)*.24);height:calc(var(--cell)*.09);
   border-radius:9px;background:rgba(255,255,255,.6);pointer-events:none}
 .crate>svg:first-child{width:calc(var(--cell)*.42);height:calc(var(--cell)*.42);margin-bottom:calc(var(--cell)*.09);fill:#fff;pointer-events:none}
-.crate.held{cursor:grabbing;z-index:5;scale:1.05;
+.crate.held{cursor:grabbing;z-index:5;scale:1.02;transition:scale 140ms ease-out;
   box-shadow:inset 0 calc(var(--cell)*-.12) 0 rgba(0,0,0,.24),inset 0 2px 0 rgba(255,255,255,.5),0 10px 0 rgba(29,39,51,.16)}
-.crate.leaving{z-index:4;transition:transform 300ms cubic-bezier(.5,-.25,.8,.6),opacity 120ms ease-in 180ms;opacity:0}
+.crate.leaving{z-index:4;transition:transform 300ms cubic-bezier(.4,0,.9,.6),opacity 120ms ease-in 180ms;opacity:0}
 .crate .ar{position:absolute;width:calc(var(--cell)*.2);height:calc(var(--cell)*.2);fill:rgba(255,255,255,.9);pointer-events:none}
 .crate.lock-h .ar{top:45%;margin-top:calc(var(--cell)*-.1)}.crate.lock-h .a1{left:6%}.crate.lock-h .a2{right:6%}
 .crate.lock-v .ar{left:50%;margin-left:calc(var(--cell)*-.1)}.crate.lock-v .a1{top:7%}.crate.lock-v .a2{bottom:calc(var(--cell)*.17)}
@@ -278,17 +278,17 @@ function shutGates(){yard.querySelectorAll('.gate').forEach(g=>g.classList.toggl
 const heat=c=>yard.querySelectorAll('.gate').forEach(g=>g.classList.toggle('hot',g.dataset.c===c));
 function snapshot(){return blocks.map(b=>[b.x,b.y,b.gone]);}
 
-function startDrag(ev,b){if(won||b.gone)return;ev.preventDefault();
+function startDrag(ev,b){if(won||b.gone||drag)return;ev.preventDefault();
  if(isLocked(b)){const d=els[b.id];d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');tone(120,0,.16,'square',.05);buzz(30);return;}els[b.id].setPointerCapture(ev.pointerId);
- drag={b,sx:ev.clientX,sy:ev.clientY,ox:b.x,oy:b.y,snap:snapshot(),moved:false};els[b.id].classList.add('held');heat(b.c);}
+ drag={b,id:ev.pointerId,tx:b.x,ty:b.y,vx:b.x,vy:b.y,t:performance.now(),sx:ev.clientX,sy:ev.clientY,ox:b.x,oy:b.y,snap:snapshot(),moved:false};els[b.id].classList.add('held');heat(b.c);requestAnimationFrame(glide);}
 function tryStep(b,dir){if(!allowed(b).includes(dir))return null;const g=occSet(L,blocks,b);const [dx,dy]=DV[dir];
- if(fits(L,g,b,b.x+dx,b.y+dy)){b.x+=dx;b.y+=dy;place(b);tone(190,0,.05,'triangle',.07);
+ if(fits(L,g,b,b.x+dx,b.y+dy)){b.x+=dx;b.y+=dy;tone(190,0,.05,'triangle',.07);
   // a crate fully inside its gate's opening and touching that edge is pulled out
-  for(const d of allowed(b))if(exitFits(L,b,b.x,b.y,d)){const Y=blocks;setTimeout(()=>blocks===Y&&leave(b,d),90);if(drag)drag.moved=true;endDrag();return 'exit';}
+  for(const d of allowed(b))if(exitFits(L,b,b.x,b.y,d)){const Y=blocks;setTimeout(()=>blocks===Y&&leave(b,d),90);endDrag(true);return 'exit';}
   return 'move';}
  if(exitFits(L,b,b.x,b.y,dir)){leave(b,dir);return 'exit';}
  return null;}
-function onMove(ev){if(!drag)return;const b=drag.b;
+function onMove(ev){if(!drag||ev.pointerId!==drag.id)return;const b=drag.b;
  for(let guard=0;guard<30&&drag;guard++){
   let fx=(ev.clientX-drag.sx)/cell-(b.x-drag.ox), fy=(ev.clientY-drag.sy)/cell-(b.y-drag.oy);
   if(b.lock==='h')fy=0;if(b.lock==='v')fx=0;
@@ -296,18 +296,31 @@ function onMove(ev){if(!drag)return;const b=drag.b;
   let did=null;
   for(const [ax,v] of axes){if(Math.abs(v)<0.55)continue;const dir=ax==='x'?(v>0?'right':'left'):(v>0?'down':'up');
    did=tryStep(b,dir);if(did)break;}
-  if(!did||did==='exit')break;drag.moved=true;}
+  if(did==='exit')return;
+  if(!did){follow(b,fx,fy);return;}}
 }
-function endDrag(){if(!drag)return;const {b,snap,moved}=drag;els[b.id].classList.remove('held');heat(null);drag=null;
- if(moved){moves++;history.push(snap);updateHud();}}
+// b.x/b.y is the crate's grid cell; on top of it the crate follows the finger into the next cell, if that is free
+function follow(b,fx,fy){const g=occSet(L,blocks,b),lim=v=>Math.max(-.55,Math.min(.55,v)),sx=Math.sign(fx),sy=Math.sign(fy);
+ let rx=sx&&fits(L,g,b,b.x+sx,b.y)?lim(fx):0,ry=sy&&fits(L,g,b,b.x,b.y+sy)?lim(fy):0;
+ // cutting a corner needs the diagonal cell too; otherwise stay on the stronger axis
+ if(rx&&ry&&!fits(L,g,b,b.x+sx,b.y+sy)){if(Math.abs(rx)>=Math.abs(ry))ry=0;else rx=0;}
+ drag.tx=b.x+rx;drag.ty=b.y+ry;}
+// close in on the target a little every frame, so the crate never jumps
+function glide(now){if(!drag)return;const q=calm?1:1-Math.exp(-Math.max(0,now-drag.t)/22);drag.t=now;
+ drag.vx+=(drag.tx-drag.vx)*q;drag.vy+=(drag.ty-drag.vy)*q;
+ els[drag.b.id].style.transform=`translate(${drag.vx*cell+2}px,${drag.vy*cell+2}px)`;requestAnimationFrame(glide);}
+// a drag that ends where it began is not a move
+function endDrag(exited){if(!drag)return;const {b,snap,ox,oy}=drag;els[b.id].classList.remove('held');heat(null);drag=null;
+ if(!b.gone)place(b);
+ if(exited||b.x!==ox||b.y!==oy){moves++;history.push(snap);updateHud();}}
 document.addEventListener('pointermove',onMove);
-document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,ev=>{if(drag&&ev.pointerId===drag.id)endDrag(false);}));
 
 function leave(b,dir){if(b.gone)return;b.gone=true;const d=els[b.id];const [dx,dy]=DV[dir];
  const dist=(dir==='up'||dir==='down'?b.h:b.w)+1;
  d.classList.remove('held');d.classList.add('leaving');
  d.style.transform=`translate(${(b.x+dx*dist)*cell+2}px,${(b.y+dy*dist)*cell+2}px)`;
- if(drag){drag.moved=true;endDrag();}
+ if(drag)endDrag(true);
  const out=blocks.filter(o=>o.gone).length,Y=blocks;
  tone(SCALE[Math.min(out,SCALE.length)-1],0,.22);tone(SCALE[Math.min(out,SCALE.length)-1]*1.5,.05,.2);buzz(12);
  const r=board.getBoundingClientRect(),cx=r.left+(b.x+b.w/2+dx*b.w/2)*cell,cy=r.top+(b.y+b.h/2+dy*b.h/2)*cell;

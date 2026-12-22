@@ -32,6 +32,10 @@ dragged cell by cell until blocked.
   counts as another clear (bp-lastWin). Sound (synthesized, bp-sound) can be muted.
 - One rule at a time under the board; the full rules are behind the ? button.
 
+## Dragging
+- The crate follows the finger continuously (follow/glide), stops at obstacles and settles into its cell on release.
+  Rules run on whole cells (b.x, b.y): a cell counts as entered after 0.55 of a cell. A drag ending where it began is no move.
+
 ## Endless mode (only mode)
 - No fixed yards. engine.js generates every yard on the device (Web Workers, up to 3 in parallel,
   first solvable yard wins) and solves it before it is shown, so every yard is solvable.
